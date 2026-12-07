@@ -1,0 +1,59 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-latin: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+    --font-arabic: "Cairo", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+    --font-mono-code: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+    --brand-navy: #1b2775;
+    --brand-navy-dark: #131c57;
+    --brand-gold: #f2be22;
+    --brand-lilac-soft: #f3f0fa;
+    --brand-lilac-tint: #e9e3f5;
+  }
+
+  html {
+    font-family: var(--font-latin);
+    scroll-behavior: smooth;
+  }
+
+  html[dir="rtl"] {
+    font-family: var(--font-arabic);
+  }
+
+  html.text-scale-large {
+    font-size: 112.5%;
+  }
+
+  html.high-contrast body {
+    background-color: #ffffff;
+    color: #090d16;
+  }
+
+  /* WCAG 2.1 AA visible focus rings across all interactive elements */
+  :focus-visible {
+    outline: 3px solid #f2be22;
+    outline-offset: 2px;
+  }
+
+  .font-mono-tabular {
+    font-family: var(--font-mono-code);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Respect reduced motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Académie des Métiers Digitaux — El Fida Mers Sultan",
+  "description": "Portail bilingue (FR/AR) de l'Académie des Métiers Digitaux El Fida Mers Sultan (INDH & Fondation Ibdaa), avec actualités, filières et espace étudiant sécurisé.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
