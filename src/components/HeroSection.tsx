@@ -28,6 +28,7 @@ import type {
 import type { Translations } from '../data/translations';
 import { AcademyEmblem } from './AcademyEmblem';
 import { LoginCard } from './LoginCard';
+import { resolveAssetUrl } from '../utils/assetUrl';
 
 interface HeroSectionProps {
   lang: Language;
@@ -157,7 +158,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                   <div className="col-span-5 bg-[#1B2775]">
                     {!workshopImgError ? (
                       <img
-                        src={leadNews.imageUrl || CAMPUS_WORKSHOP_IMG}
+                        src={resolveAssetUrl(leadNews.imageUrl || CAMPUS_WORKSHOP_IMG)}
                         alt={leadNews.title[lang]}
                         onError={() => setWorkshopImgError(true)}
                         className="h-full min-h-[112px] w-full object-cover"
@@ -196,7 +197,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                   <div className="col-span-5 bg-[#F3F0FA]">
                     {!buildingImgError ? (
                       <img
-                        src={examNews.imageUrl || CAMPUS_BUILDING_IMG}
+                        src={resolveAssetUrl(examNews.imageUrl || CAMPUS_BUILDING_IMG)}
                         alt={examNews.title[lang]}
                         onError={() => setBuildingImgError(true)}
                         className="h-full min-h-[104px] w-full object-cover"

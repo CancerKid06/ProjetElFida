@@ -13,6 +13,7 @@ import {
 import type { Language, NewsCategory, NewsItem, NewsStatus } from '../types/portal';
 import type { Translations } from '../data/translations';
 import { PORTAL_PUBLIC_CONFIG, sanitizeControlledText } from '../security/owaspGuards';
+import { resolveAssetUrl } from '../utils/assetUrl';
 
 interface NewsSectionProps {
   lang: Language;
@@ -190,7 +191,7 @@ export const NewsSection: React.FC<NewsSectionProps> = ({
                 'news-hackathon-casablanca':
                   '/assets/aistudio/snapshot_f6e56c08.jpg',
               };
-              const thumbSrc = item.imageUrl || thumbMap[item.id];
+              const thumbSrc = resolveAssetUrl(item.imageUrl || thumbMap[item.id] || '');
               return (
                 <article
                   key={item.id}

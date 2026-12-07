@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import type { Language } from '../types/portal';
+import { resolveAssetUrl } from '../utils/assetUrl';
 
 interface AcademyEmblemProps {
   lang: Language;
@@ -22,7 +23,7 @@ export const AcademyEmblem: React.FC<AcademyEmblemProps> = ({
   if (!imgFailed) {
     return (
       <img
-        src={OFFICIAL_LOGO_SRC}
+        src={resolveAssetUrl(OFFICIAL_LOGO_SRC)}
         alt={label}
         onError={() => setImgFailed(true)}
         className={`${className} rounded-full object-cover shadow-xs`}
