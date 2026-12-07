@@ -1035,10 +1035,16 @@ async function startServer(): Promise<void> {
     res.json({ logs: store.auditLogs });
   });
 
+  app.use('/api', (_req: Request, res: Response) => {
+    res.status(404).json({ error: 'API_ROUTE_NOT_FOUND' });
+  });
+
   const httpServer = http.createServer(app);
+  const isProdMode =
+    process.env.NODE_ENV === 'production' || process.argv.includes('--prod');
 
   // Mount Vite middlewares in dev, or serve static dist in production
-  if (process.env.NODE_ENV !== 'production') {
+  if (!isProdMode) {
     const vite = await createViteServer({
       server: {
         middlewareMode: true,
@@ -1057,7 +1063,9 @@ async function startServer(): Promise<void> {
   }
 
   httpServer.listen(PORT, '0.0.0.0', () => {
-    console.log(`Académie El Fida portal server listening on http://0.0.0.0:${PORT}`);
+    console.log(
+      `Académie El Fida backend + portal listening on http://localhost:${PORT} (mode: ${isProdMode ? 'production' : 'development'})`
+    );
   });
 }
 

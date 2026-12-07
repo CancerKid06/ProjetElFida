@@ -14,23 +14,52 @@ Official bilingual (**FR / AR** with automatic **LTR / RTL** layout switching) w
 
 ---
 
-## Local Development
+## Running the Express Backend Locally with npm
+
+The project includes a full Node.js + Express backend (`server.ts`) that handles authentication, role-based access control, persistent JSON storage (`data/portal-store.json`), student Q&A, and Admin CMS updates.
+
+### 1. Install Dependencies
+*(Requires Node.js 22+ and npm)*
 
 ```bash
 npm install --legacy-peer-deps
+```
+
+### 2. (Optional) Configure Environment Variables
+Copy `.env.example` to `.env` if you want to pre-set credentials or a fixed session secret:
+
+```bash
+cp .env.example .env
+```
+
+- `PORT=3000`
+- `ADMIN_EMAIL=elfidaadmin01@gmail.com`
+- `ADMIN_PASSWORD=` *(leave blank to set the admin password via the UI on first login, or pre-fill it here)*
+- `SESSION_SECRET=` *(32+ random characters so tokens stay valid across server restarts)*
+
+### 3. Start Backend + Frontend Together (Development Mode)
+
+```bash
 npm run dev
 ```
 
-The app runs on `http://localhost:3000`.
+*(Or `npm run server`.)* This runs `tsx server.ts`, starting the Express API (`/api/*`) and serving the Vite React frontend on **`http://localhost:3000`**.
 
-### Production Build & Full-Stack Run
+### 4. Or Run Production Build + Backend Server
 
 ```bash
 npm run build
-NODE_ENV=production npm start
+npm run start:prod
 ```
 
-> Note: On first run without `ADMIN_PASSWORD` set, sign in with `elfidaadmin01@gmail.com` to set the initial administrator password once via the UI.
+*(Cross-platform across Windows, macOS, and Linux. You can also run `NODE_ENV=production npm start`.)*
+
+### 5. Verify Backend Health & Features
+
+- **Health Check:** `http://localhost:3000/api/health` → `{"ok":true,"service":"acad-el-fida-portal"}`
+- **Portal Data:** `http://localhost:3000/api/portal`
+- **Admin First-Run Setup:** Open `http://localhost:3000`, enter `elfidaadmin01@gmail.com` in the login card to initialize your admin password once (unless `ADMIN_PASSWORD` is already set in `.env`), then access the full **Admin Panel** (News/Events, Tracks, Resources, Timetable, Site Info, Questions moderation, and Admin-only OWASP 2025 security audit tests).
+- **Student Accounts & Q&A:** Switch to **Créer un compte stagiaire**, register with an email and password (`scrypt`-hashed in `data/portal-store.json`), browse track resources/timetables, and submit technical questions.
 
 ---
 

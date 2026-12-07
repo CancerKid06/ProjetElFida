@@ -5,7 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "tsx server.ts",
+    "server": "tsx server.ts",
     "start": "node server.ts",
+    "start:prod": "node server.ts --prod",
     "build": "vite build",
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
