@@ -29,6 +29,7 @@ import type {
 } from '../types/portal';
 import type { Translations } from '../data/translations';
 import { requireRole } from '../security/owaspGuards';
+import { resolveApiUrl } from '../utils/apiUrl';
 
 interface AdminPanelProps {
   lang: Language;
@@ -126,7 +127,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
   const loadAuditLogs = async () => {
     if (!authToken) return;
     try {
-      const res = await fetch('/api/admin/audit-logs', {
+      const res = await fetch(resolveApiUrl('/api/admin/audit-logs'), {
         headers: authHeaders(),
       });
       if (res.ok) {
@@ -204,7 +205,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
     const url = editingNewsId ? `/api/admin/news/${editingNewsId}` : '/api/admin/news';
     const method = editingNewsId ? 'PUT' : 'POST';
 
-    const res = await fetch(url, {
+    const res = await fetch(resolveApiUrl(url), {
       method,
       headers: authHeaders(),
       body: JSON.stringify(payload),
@@ -220,7 +221,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
   };
 
   const handleDeleteNews = async (id: string) => {
-    const res = await fetch(`/api/admin/news/${id}`, {
+    const res = await fetch(resolveApiUrl(`/api/admin/news/${id}`), {
       method: 'DELETE',
       headers: authHeaders(),
     });
@@ -278,7 +279,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
     const url = editingTrackId ? `/api/admin/tracks/${editingTrackId}` : '/api/admin/tracks';
     const method = editingTrackId ? 'PUT' : 'POST';
 
-    const res = await fetch(url, {
+    const res = await fetch(resolveApiUrl(url), {
       method,
       headers: authHeaders(),
       body: JSON.stringify(payload),
@@ -292,7 +293,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
   };
 
   const handleDeleteTrack = async (id: string) => {
-    const res = await fetch(`/api/admin/tracks/${id}`, {
+    const res = await fetch(resolveApiUrl(`/api/admin/tracks/${id}`), {
       method: 'DELETE',
       headers: authHeaders(),
     });
@@ -307,7 +308,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
   // --- RESOURCE & TIMETABLE HANDLERS ---
   const handleAddResource = async (e: React.FormEvent) => {
     e.preventDefault();
-    const res = await fetch('/api/admin/resources', {
+    const res = await fetch(resolveApiUrl('/api/admin/resources'), {
       method: 'POST',
       headers: authHeaders(),
       body: JSON.stringify({
@@ -339,7 +340,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
   };
 
   const handleDeleteResource = async (id: string) => {
-    const res = await fetch(`/api/admin/resources/${id}`, {
+    const res = await fetch(resolveApiUrl(`/api/admin/resources/${id}`), {
       method: 'DELETE',
       headers: authHeaders(),
     });
@@ -352,7 +353,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
 
   const handleAddTimetable = async (e: React.FormEvent) => {
     e.preventDefault();
-    const res = await fetch('/api/admin/timetable', {
+    const res = await fetch(resolveApiUrl('/api/admin/timetable'), {
       method: 'POST',
       headers: authHeaders(),
       body: JSON.stringify({
@@ -380,7 +381,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
   };
 
   const handleDeleteTimetable = async (id: string) => {
-    const res = await fetch(`/api/admin/timetable/${id}`, {
+    const res = await fetch(resolveApiUrl(`/api/admin/timetable/${id}`), {
       method: 'DELETE',
       headers: authHeaders(),
     });
@@ -394,7 +395,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
   // --- SITE INFO HANDLER ---
   const handleSaveSiteInfo = async (e: React.FormEvent) => {
     e.preventDefault();
-    const res = await fetch('/api/admin/site-info', {
+    const res = await fetch(resolveApiUrl('/api/admin/site-info'), {
       method: 'PUT',
       headers: authHeaders(),
       body: JSON.stringify(siteDraft),
@@ -409,7 +410,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
   // --- QUESTIONS HANDLERS ---
   const handleToggleQuestionStatus = async (q: InstructorQuestion) => {
     const nextStatus = q.status === 'answered' ? 'pending' : 'answered';
-    const res = await fetch(`/api/admin/questions/${q.id}`, {
+    const res = await fetch(resolveApiUrl(`/api/admin/questions/${q.id}`), {
       method: 'PATCH',
       headers: authHeaders(),
       body: JSON.stringify({ status: nextStatus }),
@@ -421,7 +422,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
   };
 
   const handleDeleteQuestion = async (id: string) => {
-    const res = await fetch(`/api/admin/questions/${id}`, {
+    const res = await fetch(resolveApiUrl(`/api/admin/questions/${id}`), {
       method: 'DELETE',
       headers: authHeaders(),
     });
@@ -433,7 +434,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
 
   // --- ADMIN-ONLY SECURITY TEST HANDLERS ---
   const handleRunSecurityTest = async (testType: 'rbac-check' | 'url-allowlist' | 'xss-filter') => {
-    const res = await fetch('/api/admin/audit-logs/test-security', {
+    const res = await fetch(resolveApiUrl('/api/admin/audit-logs/test-security'), {
       method: 'POST',
       headers: authHeaders(),
       body: JSON.stringify({ testType }),
@@ -446,7 +447,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
   };
 
   const handleClearLogs = async () => {
-    const res = await fetch('/api/admin/audit-logs', {
+    const res = await fetch(resolveApiUrl('/api/admin/audit-logs'), {
       method: 'DELETE',
       headers: authHeaders(),
     });

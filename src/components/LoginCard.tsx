@@ -3,6 +3,7 @@ import { Eye, EyeOff, HelpCircle, Lock, ShieldAlert, UserPlus, X } from 'lucide-
 import type { AuthSession, Language, TrainingTrack } from '../types/portal';
 import type { Translations } from '../data/translations';
 import { validateEmailAddress } from '../security/owaspGuards';
+import { resolveApiUrl } from '../utils/apiUrl';
 
 interface LoginCardProps {
   lang: Language;
@@ -10,6 +11,7 @@ interface LoginCardProps {
   tracks: TrainingTrack[];
   adminConfigured: boolean;
   adminEmail: string;
+  backendOnline?: boolean;
   compact?: boolean;
   onAuthSuccess: (token: string, session: AuthSession) => void;
   onAdminClaimed: () => void;
@@ -23,6 +25,7 @@ export const LoginCard: React.FC<LoginCardProps> = ({
   tracks,
   adminConfigured,
   adminEmail,
+  backendOnline = true,
   compact = false,
   onAuthSuccess,
   onAdminClaimed,
@@ -118,7 +121,7 @@ export const LoginCard: React.FC<LoginCardProps> = ({
           ? { email: cleanedEmail, password: trimmedPassword, fullName: fullName.trim(), trackId }
           : { email: cleanedEmail, password: trimmedPassword };
 
-      const response = await fetch(endpoint, {
+      const response = await fetch(resolveApiUrl(endpoint), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
@@ -196,6 +199,24 @@ export const LoginCard: React.FC<LoginCardProps> = ({
           {t.registerTab}
         </button>
       </div>
+
+      {!backendOnline && (
+        <div
+          role="note"
+          className="mb-4 rounded-lg border border-[#1B2775]/20 bg-[#F3F0FA] p-3 text-xs text-[#1B2775]"
+        >
+          <p className="font-bold">
+            {lang === 'ar'
+              ? 'وضع العرض الثابت (GitHub Pages)'
+              : 'Mode Vitrine Statique (GitHub Pages)'}
+          </p>
+          <p className="mt-1 leading-relaxed text-[#374151]">
+            {lang === 'ar'
+              ? 'المستجدات والتخصصات متاحة بالكامل. لتفعيل تسجيل الدخول ولوحة الإدارة، شغّل خادم Node.js أو اربط VITE_API_BASE_URL.'
+              : 'Les actualités et filières sont consultables librement. Pour activer la connexion et l’administration, lancez le serveur Node.js ou configurez VITE_API_BASE_URL.'}
+          </p>
+        </div>
+      )}
 
       {mode === 'claim-admin' && (
         <div className="mb-4 rounded-lg border border-[#F2BE22] bg-[#F2BE22]/15 p-3 text-xs text-[#131C57]">

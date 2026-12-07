@@ -37,6 +37,7 @@ interface HeroSectionProps {
   session: AuthSession | null;
   adminConfigured: boolean;
   adminEmail: string;
+  backendOnline?: boolean;
   tracks: TrainingTrack[];
   featuredNews: NewsItem[];
   onNavigate: (section: PortalSection) => void;
@@ -68,6 +69,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   session,
   adminConfigured,
   adminEmail,
+  backendOnline = true,
   tracks,
   featuredNews,
   onNavigate,
@@ -296,6 +298,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                     tracks={tracks}
                     adminConfigured={adminConfigured}
                     adminEmail={adminEmail}
+                    backendOnline={backendOnline}
                     compact
                     onAuthSuccess={onAuthSuccess}
                     onAdminClaimed={onAdminClaimed}

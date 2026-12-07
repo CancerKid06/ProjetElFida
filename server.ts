@@ -314,6 +314,34 @@ async function startServer(): Promise<void> {
   const app = express();
   app.use(express.json({ limit: '512kb' }));
 
+  const allowedCorsOrigins = new Set(
+    (process.env.CORS_ORIGIN || '')
+      .split(',')
+      .map((origin) => origin.trim().replace(/\/+$/, ''))
+      .filter(Boolean)
+  );
+
+  if (allowedCorsOrigins.size > 0) {
+    app.use((req: Request, res: Response, next: NextFunction) => {
+      const origin = req.headers.origin?.replace(/\/+$/, '');
+      if (origin && allowedCorsOrigins.has(origin)) {
+        res.setHeader('Access-Control-Allow-Origin', origin);
+        res.setHeader('Vary', 'Origin');
+        res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PUT,PATCH,DELETE,OPTIONS');
+        res.setHeader('Access-Control-Allow-Headers', 'Content-Type,Authorization');
+      }
+      if (req.method === 'OPTIONS') {
+        res.status(204).end();
+        return;
+      }
+      next();
+    });
+  }
+
+  app.get('/api/health', (_req: Request, res: Response) => {
+    res.json({ ok: true, service: 'acad-el-fida-portal' });
+  });
+
   // Public portal payload (read-only, never leaks credentials or audit logs)
   app.get('/api/portal', (_req: Request, res: Response) => {
     res.json(store.portal);
@@ -1021,6 +1049,7 @@ async function startServer(): Promise<void> {
     app.use(vite.middlewares);
   } else {
     const distDir = path.resolve(process.cwd(), 'dist');
+    app.use('/ProjetElFida', express.static(distDir));
     app.use(express.static(distDir));
     app.get('*', (_req: Request, res: Response) => {
       res.sendFile(path.resolve(distDir, 'index.html'));

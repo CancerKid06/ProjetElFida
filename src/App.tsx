@@ -20,6 +20,7 @@ import { TracksSection } from './components/TracksSection';
 import { StudentPortal } from './components/StudentPortal';
 import { AdminPanel } from './components/AdminPanel';
 import { Footer } from './components/Footer';
+import { resolveApiUrl } from './utils/apiUrl';
 
 export default function App() {
   const [lang, setLang] = useState<Language>('fr');
@@ -36,6 +37,7 @@ export default function App() {
   const [session, setSession] = useState<AuthSession | null>(null);
   const [adminConfigured, setAdminConfigured] = useState(true);
   const [adminEmail, setAdminEmail] = useState('elfidaadmin01@gmail.com');
+  const [backendOnline, setBackendOnline] = useState(true);
 
   const t = TRANSLATIONS[lang];
 
@@ -50,22 +52,33 @@ export default function App() {
     const loadInitialData = async () => {
       try {
         const [portalRes, statusRes] = await Promise.all([
-          fetch('/api/portal'),
-          fetch('/api/auth/status'),
+          fetch(resolveApiUrl('/api/portal')),
+          fetch(resolveApiUrl('/api/auth/status')),
         ]);
-        if (active && portalRes.ok) {
+        const portalIsJson =
+          portalRes.ok && portalRes.headers.get('content-type')?.includes('application/json');
+        const statusIsJson =
+          statusRes.ok && statusRes.headers.get('content-type')?.includes('application/json');
+
+        if (active && portalIsJson) {
           const portalData = (await portalRes.json()) as PortalContentPayload;
           setPortal(portalData);
         }
-        if (active && statusRes.ok) {
+        if (active && statusIsJson) {
           const statusData = await statusRes.json();
           setAdminConfigured(Boolean(statusData.adminConfigured));
           if (typeof statusData.adminEmail === 'string') {
             setAdminEmail(statusData.adminEmail);
           }
+          setBackendOnline(true);
+        } else if (active) {
+          setBackendOnline(false);
         }
       } catch {
-        // Fallback smoothly to DEFAULT_PORTAL_CONTENT if server is restarting
+        if (active) {
+          setBackendOnline(false);
+        }
+        // Fallback smoothly to DEFAULT_PORTAL_CONTENT on static hosting or server restart
       }
     };
     void loadInitialData();
@@ -83,7 +96,7 @@ export default function App() {
     let active = true;
     const loadQuestions = async () => {
       try {
-        const res = await fetch('/api/questions', {
+        const res = await fetch(resolveApiUrl('/api/questions'), {
           headers: { Authorization: `Bearer ${authToken}` },
         });
         if (active && res.ok) {
@@ -141,7 +154,7 @@ export default function App() {
   const handleLogout = async () => {
     if (authToken) {
       try {
-        await fetch('/api/auth/logout', {
+        await fetch(resolveApiUrl('/api/auth/logout'), {
           method: 'POST',
           headers: { Authorization: `Bearer ${authToken}` },
         });
@@ -189,6 +202,7 @@ export default function App() {
             session={session}
             adminConfigured={adminConfigured}
             adminEmail={adminEmail}
+            backendOnline={backendOnline}
             tracks={portal.tracks}
             featuredNews={portal.news}
             onNavigate={scrollToSection}
@@ -227,6 +241,7 @@ export default function App() {
             authToken={authToken}
             adminConfigured={adminConfigured}
             adminEmail={adminEmail}
+            backendOnline={backendOnline}
             tracks={portal.tracks}
             resources={portal.resources}
             timetable={portal.timetable}

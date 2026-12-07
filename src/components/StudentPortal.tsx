@@ -31,6 +31,7 @@ import {
   validateSafeExternalUrl,
 } from '../security/owaspGuards';
 import { LoginCard } from './LoginCard';
+import { resolveApiUrl } from '../utils/apiUrl';
 
 interface StudentPortalProps {
   lang: Language;
@@ -39,6 +40,7 @@ interface StudentPortalProps {
   authToken: string | null;
   adminConfigured: boolean;
   adminEmail: string;
+  backendOnline?: boolean;
   tracks: TrainingTrack[];
   resources: SessionResource[];
   timetable: TimetableSession[];
@@ -60,6 +62,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
   authToken,
   adminConfigured,
   adminEmail,
+  backendOnline = true,
   tracks,
   resources,
   timetable,
@@ -134,7 +137,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
       return;
     }
 
-    const res = await fetch('/api/questions', {
+    const res = await fetch(resolveApiUrl('/api/questions'), {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -228,6 +231,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
               tracks={tracks}
               adminConfigured={adminConfigured}
               adminEmail={adminEmail}
+              backendOnline={backendOnline}
               onAuthSuccess={(token, nextSession) => {
                 setActiveTab('resources');
                 onAuthSuccess(token, nextSession);
